@@ -5,7 +5,8 @@
   "main": "src/lib.js",
   "scripts": {
     "start": "http-server . -p 8091",
-    "test": "jest"
+    "test": "jest",
+    "deploy": "wrangler pages deploy . --project-name tokken --branch main"
   },
   "devDependencies": {
     "http-server": "^14.1.1",
