@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tokken - LLM Cost Calculator</title>
+    <meta name="description"
+        content="Compare LLM API costs across providers. Calculate your monthly spending on Claude, GPT-4, Gemini, and more.">
+    <meta property="og:title" content="Tokken - LLM Cost Calculator">
+    <meta property="og:description" content="Find the best LLM for your budget.">
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            /* Deep Teal/Cyan Theme */
+            --bg-deep: #020a0d;
+            --bg-primary: #041418;
+            --bg-secondary: #061a1f;
+            --bg-elevated: #082025;
+            --glass-bg: rgba(8, 25, 32, 0.4);
+            --glass-bg-strong: rgba(8, 25, 32, 0.6);
+            --glass-border: rgba(100, 180, 200, 0.15);
+            --glass-border-light: rgba(140, 210, 230, 0.25);
+            --glass-highlight: rgba(180, 230, 240, 0.08);
+            --text-primary: #e8f4f8;
+            --text-secondary: #8cb4c4;
+            --text-muted: #5a8494;
+            --accent-primary: #38b2ac;
+            --accent-secondary: #4fd1c5;
+            --accent-teal: #2dd4bf;
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #10b981;
+            --accent-amber: #fbbf24;
+            --accent-rose: #fb7185;
+            --glow-primary: rgba(56, 178, 172, 0.5);
+            --glow-teal: rgba(45, 212, 191, 0.4);
+            --glow-cyan: rgba(34, 211, 238, 0.4);
+            --glow-emerald: rgba(16, 185, 129, 0.4);
+            --border-subtle: rgba(100, 160, 180, 0.12);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+            --shadow-glow: 0 0 60px -10px var(--glow-teal);
+        }
+
+        html {
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.5;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Deep Teal/Cyan Gradient Background */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 100% 80% at 70% 20%, rgba(20, 80, 100, 0.6) 0%, transparent 50%),
+                radial-gradient(ellipse 80% 60% at 20% 80%, rgba(15, 70, 90, 0.5) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 50% at 50% 100%, rgba(10, 60, 80, 0.4) 0%, transparent 60%),
+                linear-gradient(160deg, #020c10 0%, #041820 30%, #052028 60%, #020a0d 100%);
+        }
+
+        /* Animated wave-like orbs - teal/cyan only */
+        .bg-layer::before {
+            content: '';
+            position: absolute;
+            width: 1200px;
+            height: 800px;
+            top: -200px;
+            right: -400px;
+            background:
+                radial-gradient(ellipse 60% 40% at 30% 40%, rgba(30, 100, 120, 0.5) 0%, transparent 50%),
+                radial-gradient(ellipse 80% 50% at 70% 60%, rgba(20, 80, 100, 0.4) 0%, transparent 60%);
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            filter: blur(40px);
+            animation: wave-float 25s ease-in-out infinite;
+        }
+
+        .bg-layer::after {
+            content: '';
+            position: absolute;
+            width: 1000px;
+            height: 600px;
+            bottom: -100px;
+            left: -300px;
+            background:
+                radial-gradient(ellipse 50% 60% at 60% 30%, rgba(25, 90, 110, 0.45) 0%, transparent 50%),
+                radial-gradient(ellipse 70% 40% at 30% 70%, rgba(18, 75, 95, 0.35) 0%, transparent 55%);
+            border-radius: 60% 40% 30% 70% / 50% 60% 40% 50%;
+            filter: blur(50px);
+            animation: wave-float 30s ease-in-out infinite reverse;
+        }
+
+        @keyframes wave-float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -20px) rotate(2deg) scale(1.02);
+            }
+
+            66% {
+                transform: translate(-20px, 15px) rotate(-1deg) scale(0.98);
+            }
+        }
+
+        @keyframes float-slow {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(40px, -40px) scale(1.08);
+            }
+        }
+
+        /* Grid pattern overlay - more subtle */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.02) 1px, transparent 1px);
+            background-size: 80px 80px;
+            mask-image: radial-gradient(ellipse 70% 50% at 50% 50%, black 30%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse 70% 50% at 50% 50%, black 30%, transparent 80%);
+        }
+
+        /* Decorative shapes */
+        .bg-shapes {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            animation: shape-float 30s ease-in-out infinite;
+        }
+
+        @keyframes shape-float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            25% {
+                transform: translate(20px, -20px) scale(1.02);
+            }
+
+            50% {
+                transform: translate(-10px, 10px) scale(0.98);
+            }
+
+            75% {
+                transform: translate(15px, 15px) scale(1.01);
+            }
+        }
+
+        .bg-shape-1 {
+            width: 600px;
+            height: 400px;
+            top: 5%;
+            left: 50%;
+            background: rgba(20, 90, 110, 0.25);
+            border-radius: 40% 60% 65% 35% / 40% 45% 55% 60%;
+            animation-delay: 0s;
+        }
+
+        .bg-shape-2 {
+            width: 500px;
+            height: 350px;
+            bottom: 10%;
+            right: 0%;
+            background: rgba(15, 80, 100, 0.2);
+            border-radius: 65% 35% 40% 60% / 55% 45% 55% 45%;
+            animation-delay: -10s;
+        }
+
+        .bg-shape-3 {
+            width: 550px;
+            height: 380px;
+            top: 40%;
+            left: -5%;
+            background: rgba(25, 95, 115, 0.22);
+            border-radius: 50% 50% 45% 55% / 60% 40% 60% 40%;
+            animation-delay: -20s;
+        }
+
+        .bg-shape-4 {
+            width: 400px;
+            height: 300px;
+            top: 65%;
+            left: 35%;
+            background: rgba(18, 85, 105, 0.18);
+            border-radius: 55% 45% 50% 50% / 45% 55% 45% 55%;
+            animation-delay: -15s;
+        }
+
+        /* Premium Glass morphism - true glass effect */
+        .glass {
+            background: rgba(10, 35, 45, 0.35);
+            backdrop-filter: blur(20px) saturate(120%);
+            -webkit-backdrop-filter: blur(20px) saturate(120%);
+            border: 1px solid rgba(80, 160, 180, 0.12);
+            box-shadow:
+                inset 0 1px 0 0 rgba(140, 200, 220, 0.08),
+                inset 0 -1px 0 0 rgba(0, 0, 0, 0.1),
+                0 0 30px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-card {
+            background: rgba(10, 35, 45, 0.3);
+            backdrop-filter: blur(24px) saturate(130%);
+            -webkit-backdrop-filter: blur(24px) saturate(130%);
+            border: 1px solid rgba(80, 160, 180, 0.12);
+            border-radius: 20px;
+            box-shadow:
+                inset 0 1px 0 0 rgba(140, 200, 220, 0.06),
+                inset 0 -1px 0 0 rgba(0, 0, 0, 0.08),
+                0 8px 32px -8px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(140, 200, 220, 0.04) 0%, transparent 50%, transparent 80%, rgba(100, 180, 200, 0.02) 100%);
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow:
+                inset 0 1px 0 0 rgba(140, 200, 220, 0.1),
+                inset 0 -1px 0 0 rgba(0, 0, 0, 0.1),
+                0 16px 48px -12px rgba(0, 0, 0, 0.5),
+                0 0 40px -10px rgba(45, 180, 170, 0.15);
+            border-color: rgba(100, 180, 200, 0.2);
+        }
+
+        .glass-card-static {
+            background: rgba(10, 35, 45, 0.25);
+            backdrop-filter: blur(20px) saturate(120%);
+            -webkit-backdrop-filter: blur(20px) saturate(120%);
+            border: 1px solid rgba(80, 160, 180, 0.1);
+            border-radius: 16px;
+            box-shadow:
+                inset 0 1px 0 0 rgba(140, 200, 220, 0.05),
+                0 4px 16px -4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 155, 180, 0.15);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 155, 180, 0.25);
+        }
+
+        /* Slider styling - teal theme */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, rgba(56, 178, 172, 0.2), rgba(45, 212, 191, 0.25));
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #38b2ac 0%, #4fd1c5 100%);
+            border-radius: 50%;
+            cursor: grab;
+            box-shadow: 0 2px 8px rgba(56, 178, 172, 0.5), 0 0 0 4px rgba(56, 178, 172, 0.15);
+            transition: all 0.2s ease;
+            border: 2px solid rgba(180, 230, 240, 0.3);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 16px rgba(56, 178, 172, 0.6), 0 0 0 6px rgba(56, 178, 172, 0.2);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            cursor: grabbing;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #38b2ac 0%, #4fd1c5 100%);
+            border: 2px solid rgba(180, 230, 240, 0.3);
+            border-radius: 50%;
+            cursor: grab;
+        }
+
+        /* Select styling - teal glass theme */
+        select {
+            appearance: none;
+            background: rgba(10, 35, 45, 0.6);
+            border: 1px solid rgba(80, 160, 180, 0.15);
+            border-radius: 10px;
+            padding: 10px 36px 10px 14px;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2356b2ac' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            transition: all 0.2s ease;
+        }
+
+        select:hover {
+            border-color: rgba(80, 160, 180, 0.25);
+            background-color: rgba(10, 40, 50, 0.7);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(56, 178, 172, 0.15);
+        }
+
+        /* Style dropdown options */
+        select option {
+            background: #082025;
+            color: var(--text-primary);
+            padding: 10px;
+        }
+
+        /* Checkbox styling */
+        input[type="checkbox"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-elevated);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        input[type="checkbox"]:hover {
+            border-color: rgba(139, 155, 180, 0.2);
+        }
+
+        input[type="checkbox"]:checked {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            border-color: transparent;
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 3px;
+            width: 5px;
+            height: 9px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Button base */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideRight {
+            from {
+                opacity: 0;
+                transform: translateX(-16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px -5px var(--glow-teal);
+            }
+
+            50% {
+                box-shadow: 0 0 30px -5px var(--glow-teal);
+            }
+        }
+
+        @keyframes pulse-live {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            70% {
+                transform: scale(2.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(2.5);
+                opacity: 0;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .animate-fade {
+            animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-slide {
+            animation: slideRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Rank badges - premium look */
+        .rank-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .rank-1 {
+            background: linear-gradient(145deg, #fcd34d 0%, #f59e0b 100%);
+            color: #78350f;
+            box-shadow: 0 4px 15px -3px rgba(251, 191, 36, 0.5);
+        }
+
+        .rank-2 {
+            background: linear-gradient(145deg, #e2e8f0 0%, #94a3b8 100%);
+            color: #334155;
+            box-shadow: 0 4px 15px -3px rgba(148, 163, 184, 0.4);
+        }
+
+        .rank-3 {
+            background: linear-gradient(145deg, #fdba74 0%, #c2410c 100%);
+            color: #fff7ed;
+            box-shadow: 0 4px 15px -3px rgba(194, 65, 12, 0.4);
+        }
+
+        .rank-default {
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Quality bar */
+        .quality-bar {
+            height: 4px;
+            background: rgba(139, 155, 180, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .quality-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .quality-bar-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shimmer 2s infinite;
+            background-size: 200% 100%;
+        }
+
+        /* Mobile panel */
+        .mobile-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mobile-panel.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-panel-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 6, 8, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        .mobile-panel-content {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: min(400px, calc(100vw - 24px));
+            background: var(--bg-primary);
+            border-left: 1px solid var(--glass-border);
+            padding: 24px;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mobile-panel.open .mobile-panel-content {
+            transform: translateX(0);
+        }
+
+        /* Provider chip */
+        .provider-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Tier badges */
+        .tier-badge {
+            padding: 3px 7px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .tier-s {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(139, 92, 246, 0.1));
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .tier-a {
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(52, 211, 153, 0.08));
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.15);
+        }
+
+        .tier-b {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.2), rgba(96, 165, 250, 0.08));
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.15);
+        }
+
+        .tier-c {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.08));
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.15);
+        }
+
+        .tier-d {
+            background: linear-gradient(135deg, rgba(148, 163, 184, 0.15), rgba(148, 163, 184, 0.05));
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        /* Status indicator */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            position: relative;
+            background: currentColor;
+        }
+
+        .status-dot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.4;
+        }
+
+        .status-dot.live::after {
+            animation: pulse-live 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Fun comparison chips */
+        .comparison-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, rgba(30, 35, 45, 0.8) 50%, var(--bg-elevated) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        /* Layout breakpoints */
+        @media (max-width: 1024px) {
+            .desktop-only {
+                display: none !important;
+            }
+        }
+
+        @media (min-width: 1025px) {
+            .mobile-only {
+                display: none !important;
+            }
+        }
+
+        /* Container responsive */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* Sidebar - expanded, no scroll */
+        .sidebar-scroll {
+            position: sticky;
+            top: 80px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Stats grid responsive */
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+
+        /* Mobile fixes */
+        @media (max-width: 768px) {
+            input[type="range"]::-webkit-slider-thumb {
+                width: 28px;
+                height: 28px;
+            }
+
+            input[type="range"]::-moz-range-thumb {
+                width: 28px;
+                height: 28px;
+            }
+
+            input[type="range"] {
+                height: 8px;
+            }
+
+            select {
+                padding: 12px 36px 12px 14px;
+                font-size: 14px;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .btn {
+                padding: 12px 16px;
+            }
+
+            /* Fix any overflowing elements */
+            .glass-card,
+            .glass-card-static {
+                max-width: 100%;
+                overflow: hidden;
+            }
+
+            /* Prevent text overflow */
+            h1,
+            h2,
+            h3,
+            h4,
+            p,
+            span,
+            div {
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+        }
+
+        /* Small mobile */
+        @media (max-width: 480px) {
+            header>div {
+                padding: 12px 16px !important;
+            }
+
+            main {
+                padding: 12px !important;
+            }
+
+            .hero-section {
+                padding: 14px 12px !important;
+                margin-bottom: 16px !important;
+            }
+        }
+
+        /* Hero section - Compact */
+        .hero-section {
+            text-align: center;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .hero-title {
+            font-size: clamp(20px, 4vw, 26px);
+            font-weight: 700;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(12px, 2.5vw, 14px);
+            color: var(--text-secondary);
+            max-width: 450px;
+            margin: 0 auto 12px;
+            line-height: 1.5;
+        }
+
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero-feature-chip {
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Mobile config section */
+        .mobile-config {
+            margin-bottom: 20px;
+        }
+
+        .mobile-config-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .mobile-config-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .mobile-config-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        @media (min-width: 1025px) {
+            .mobile-config {
+                display: none;
+            }
+        }
+    </style>
+    <script src="src/lib.js"></script>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // ============================================
+        // SVG ICONS - Clean, minimal design
+        // ============================================
+        const Icons = {
+            logo: () => (
+                <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="url(#logoGrad)" strokeWidth="2.5" />
+                    <circle cx="16" cy="16" r="6" fill="url(#logoGrad)" />
+                    <defs>
+                        <linearGradient id="logoGrad" x1="4" y1="4" x2="28" y2="28">
+                            <stop stopColor="#6366f1" />
+                            <stop offset="1" stopColor="#2dd4bf" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            ),
+            sliders: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <line x1="4" y1="21" x2="4" y2="14" />
+                    <line x1="4" y1="10" x2="4" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12" y2="3" />
+                    <line x1="20" y1="21" x2="20" y2="16" />
+                    <line x1="20" y1="12" x2="20" y2="3" />
+                    <circle cx="4" cy="12" r="2" fill="currentColor" />
+                    <circle cx="12" cy="10" r="2" fill="currentColor" />
+                    <circle cx="20" cy="14" r="2" fill="currentColor" />
+                </svg>
+            ),
+            close: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+            ),
+            refresh: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M21 12a9 9 0 11-3-6.7" />
+                    <path d="M21 4v5h-5" />
+                </svg>
+            ),
+            link: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+                </svg>
+            ),
+            arrowUpRight: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M7 17L17 7M7 7h10v10" />
+                </svg>
+            ),
+            crown: () => (
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6-6.3 4.6 2.3-7-6-4.6h7.6z" />
+                </svg>
+            ),
+            bolt: () => (
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 2L4.5 12.5h6l-1 8.5 9-11h-6.5l1-8z" />
+                </svg>
+            ),
+            chip: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="5" y="5" width="14" height="14" rx="2" />
+                    <rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" />
+                    <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+                </svg>
+            ),
+            coffee: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" />
+                    <path d="M6 1v3M10 1v3M14 1v3" />
+                </svg>
+            ),
+            pizza: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M12 2L2 22h20L12 2z" />
+                    <circle cx="10" cy="14" r="1" fill="currentColor" />
+                    <circle cx="14" cy="12" r="1" fill="currentColor" />
+                    <circle cx="12" cy="17" r="1" fill="currentColor" />
+                </svg>
+            ),
+            tv: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M17 2l-5 5-5-5" />
+                </svg>
+            ),
+            info: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4M12 8h.01" />
+                </svg>
+            ),
+            check: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <path d="M20 6L9 17l-5-5" />
+                </svg>
+            ),
+            sparkles: () => (
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9.5 2l1.5 4.5L15.5 8l-4.5 1.5L9.5 14l-1.5-4.5L3.5 8l4.5-1.5z" />
+                    <path d="M17 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" opacity="0.7" />
+                </svg>
+            ),
+            chevron: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
+            ),
+            calculator: () => (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2" />
+                    <line x1="8" y1="6" x2="16" y2="6" />
+                    <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
+                </svg>
+            ),
+        };
+
+        // ============================================
+        // MODEL QUALITY DATA
+        // ============================================
+        const MODEL_QUALITY = {
+            'anthropic/claude-opus-4': { score: 98, tier: 'S', category: 'Frontier' },
+            'openai/o1': { score: 97, tier: 'S', category: 'Reasoning' },
+            'openai/o1-preview': { score: 96, tier: 'S', category: 'Reasoning' },
+            'anthropic/claude-sonnet-4': { score: 95, tier: 'S', category: 'Frontier' },
+            'google/gemini-2.0-flash-thinking-exp': { score: 95, tier: 'S', category: 'Reasoning' },
+            'openai/gpt-4o': { score: 92, tier: 'A', category: 'Production' },
+            'openai/gpt-4o-2024-11-20': { score: 92, tier: 'A', category: 'Production' },
+            'anthropic/claude-3.5-sonnet': { score: 91, tier: 'A', category: 'Production' },
+            'anthropic/claude-3.5-sonnet-20241022': { score: 91, tier: 'A', category: 'Production' },
+            'google/gemini-pro-1.5': { score: 90, tier: 'A', category: 'Production' },
+            'google/gemini-2.0-flash-exp': { score: 89, tier: 'A', category: 'Production' },
+            'deepseek/deepseek-chat': { score: 88, tier: 'A', category: 'Production' },
+            'deepseek/deepseek-r1': { score: 94, tier: 'A', category: 'Reasoning' },
+            'mistralai/mistral-large-2411': { score: 87, tier: 'A', category: 'Production' },
+            'openai/o1-mini': { score: 86, tier: 'A', category: 'Reasoning' },
+            'openai/o3-mini': { score: 93, tier: 'A', category: 'Reasoning' },
+            'openai/gpt-4o-mini': { score: 82, tier: 'B', category: 'Efficient' },
+            'anthropic/claude-3.5-haiku': { score: 80, tier: 'B', category: 'Efficient' },
+            'anthropic/claude-3-haiku': { score: 78, tier: 'B', category: 'Efficient' },
+            'google/gemini-flash-1.5': { score: 79, tier: 'B', category: 'Efficient' },
+            'google/gemini-2.0-flash': { score: 81, tier: 'B', category: 'Efficient' },
+            'meta-llama/llama-3.3-70b-instruct': { score: 83, tier: 'B', category: 'Open Source' },
+            'meta-llama/llama-3.1-405b-instruct': { score: 85, tier: 'B', category: 'Open Source' },
+            'qwen/qwen-2.5-72b-instruct': { score: 82, tier: 'B', category: 'Open Source' },
+            'qwen/qwq-32b-preview': { score: 84, tier: 'B', category: 'Reasoning' },
+            'cohere/command-r-plus': { score: 77, tier: 'B', category: 'Production' },
+            'meta-llama/llama-3.1-8b-instruct': { score: 70, tier: 'C', category: 'Lightweight' },
+            'mistralai/mistral-7b-instruct': { score: 68, tier: 'C', category: 'Lightweight' },
+            'mistralai/mixtral-8x7b-instruct': { score: 74, tier: 'C', category: 'Open Source' },
+            'openai/gpt-3.5-turbo': { score: 55, tier: 'D', category: 'Legacy' },
+        };
+
+        function getModelQuality(modelId, modelName) {
+            if (MODEL_QUALITY[modelId]) return MODEL_QUALITY[modelId];
+            const name = (modelId + ' ' + modelName).toLowerCase();
+            if (name.includes('free') || name.includes(':free')) return { score: 40, tier: 'D', category: 'Free Tier' };
+            if (name.includes('opus') || name.includes('ultra')) return { score: 90, tier: 'A', category: 'Frontier' };
+            if (name.includes('-r1') || name.includes('think')) return { score: 85, tier: 'A', category: 'Reasoning' };
+            if (name.includes('sonnet') || name.includes('pro') || name.includes('large')) return { score: 80, tier: 'B', category: 'Production' };
+            if (name.includes('70b') || name.includes('72b')) return { score: 78, tier: 'B', category: 'Open Source' };
+            if (name.includes('mini') || name.includes('haiku') || name.includes('flash')) return { score: 70, tier: 'C', category: 'Efficient' };
+            if (name.includes('8b') || name.includes('7b')) return { score: 65, tier: 'C', category: 'Lightweight' };
+            if (name.includes('3b') || name.includes('1b')) return { score: 50, tier: 'D', category: 'Lightweight' };
+            return { score: 60, tier: 'C', category: 'Unknown' };
+        }
+
+        const PRESETS = [
+            { id: 'chatbot', name: 'Chatbot', input: 500, output: 200, requests: 10000, cache: 80 },
+            { id: 'rag', name: 'RAG Pipeline', input: 8000, output: 500, requests: 5000, cache: 0 },
+            { id: 'code', name: 'Code Assistant', input: 2000, output: 1500, requests: 500, cache: 50 },
+            { id: 'analysis', name: 'Data Analysis', input: 20000, output: 2000, requests: 100, cache: 0 },
+            { id: 'personal', name: 'Personal Use', input: 500, output: 300, requests: 50, cache: 0 },
+        ];
+
+        const SORT_OPTIONS = [
+            { value: 'smart', label: 'Smart Pick' },
+            { value: 'quality', label: 'Top Quality' },
+            { value: 'cheapest', label: 'Lowest Cost' },
+            { value: 'value', label: 'Best Value' },
+        ];
+
+        // ============================================
+        // UTILITIES
+        // ============================================
+
+
+        function calculateSmartScore(quality, cost, maxCost) {
+            if (cost === 0) return quality.score * 0.5;
+            const costNormalized = maxCost > 0 ? (cost / maxCost) : 1;
+            const qualityNorm = quality.score / 100;
+            const costEfficiency = 1 - Math.pow(costNormalized, 0.3);
+            return (qualityNorm * 0.6 + costEfficiency * 0.4) * 100;
+        }
+
+        // Fun cost comparisons
+        const FUN_COMPARISONS = {
+            coffee: { singular: 'latte', plural: 'lattes', price: 6, icon: 'coffee' },
+            pizza: { singular: 'pizza', plural: 'pizzas', price: 18, icon: 'pizza' },
+            netflix: { singular: 'month of Netflix', plural: 'months of Netflix', price: 15.99, icon: 'tv' },
+        };
+
+        function getFunComparison(cost) {
+            if (cost === 0) return null;
+            const comp = FUN_COMPARISONS.coffee;
+            const count = Math.round(cost / comp.price);
+            const name = count === 1 ? comp.singular : comp.plural;
+            if (count < 1) return { ...comp, count: '<1', name: comp.plural };
+            return { ...comp, count, name };
+        }
+
+        // ============================================
+        // COMPONENTS
+        // ============================================
+
+        function Icon({ name, size = 20, className = '', style = {} }) {
+            const IconComponent = Icons[name];
+            if (!IconComponent) return null;
+            return (
+                <span style={{ width: size, height: size, display: 'inline-flex', flexShrink: 0, ...style }} className={className}>
+                    <IconComponent />
+                </span>
+            );
+        }
+
+        function Slider({ label, value, onChange, min, max, isLog = true, hint }) {
+            const sliderValue = isLog ? reverseLogScale(value, min, max) : ((value - min) / (max - min)) * 100;
+            const handleChange = (e) => {
+                const v = parseInt(e.target.value);
+                if (isLog) {
+                    onChange(logScale(v, min, max));
+                } else {
+                    onChange(Math.round(min + (v / 100) * (max - min)));
+                }
+            };
+
+            return (
+                <div style={{ marginBottom: 24 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
+                        <span style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 500, letterSpacing: '0.02em' }}>{label}</span>
+                        <span style={{
+                            color: 'var(--text-primary)',
+                            fontSize: 16,
+                            fontWeight: 700,
+                            fontFamily: "'Space Grotesk', monospace",
+                            background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-teal))',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                        }}>
+                            {formatNumber(value)}{!isLog && '%'}
+                        </span>
+                    </div>
+                    <input type="range" min="0" max="100" value={sliderValue} onChange={handleChange} />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <span>{formatNumber(min)}</span>
+                        <span>{isLog ? formatNumber(max) : `${max}%`}</span>
+                    </div>
+                </div>
+            );
+        }
+
+        function TierBadge({ tier }) {
+            const tierLabels = {
+                'S': 'Elite',
+                'A': 'Premium',
+                'B': 'Standard',
+                'C': 'Economy',
+                'D': 'Basic'
+            };
+            return (
+                <span className={`tier-badge tier-${tier.toLowerCase()}`}>
+                    {tier} • {tierLabels[tier] || 'Tier'}
+                </span>
+            );
+        }
+
+        function ProviderBadge({ provider }) {
+            const colors = {
+                'Anthropic': { bg: 'rgba(251, 146, 60, 0.12)', color: '#fdba74', border: 'rgba(251, 146, 60, 0.2)' },
+                'OpenAI': { bg: 'rgba(52, 211, 153, 0.1)', color: '#6ee7b7', border: 'rgba(52, 211, 153, 0.15)' },
+                'Google': { bg: 'rgba(96, 165, 250, 0.1)', color: '#93c5fd', border: 'rgba(96, 165, 250, 0.15)' },
+                'Meta': { bg: 'rgba(129, 140, 248, 0.1)', color: '#a5b4fc', border: 'rgba(129, 140, 248, 0.15)' },
+                'Mistral': { bg: 'rgba(167, 139, 250, 0.1)', color: '#c4b5fd', border: 'rgba(167, 139, 250, 0.15)' },
+                'DeepSeek': { bg: 'rgba(45, 212, 191, 0.1)', color: '#5eead4', border: 'rgba(45, 212, 191, 0.15)' },
+                'Cohere': { bg: 'rgba(244, 114, 182, 0.1)', color: '#f9a8d4', border: 'rgba(244, 114, 182, 0.15)' },
+                'Qwen': { bg: 'rgba(251, 191, 36, 0.1)', color: '#fde68a', border: 'rgba(251, 191, 36, 0.15)' },
+                'xAI': { bg: 'rgba(148, 163, 184, 0.1)', color: '#cbd5e1', border: 'rgba(148, 163, 184, 0.15)' },
+            };
+            const c = colors[provider] || { bg: 'rgba(148, 163, 184, 0.08)', color: '#94a3b8', border: 'rgba(148, 163, 184, 0.1)' };
+
+            return (
+                <span className="provider-chip" style={{ background: c.bg, color: c.color, border: `1px solid ${c.border}` }}>
+                    {provider}
+                </span>
+            );
+        }
+
+        function RankBadge({ rank }) {
+            const isTop3 = rank <= 3;
+            return (
+                <div className={`rank-badge ${isTop3 ? `rank-${rank}` : 'rank-default'}`}>
+                    {rank}
+                </div>
+            );
+        }
+
+        function QualityBar({ score }) {
+            const getColor = (s) => {
+                if (s >= 90) return 'linear-gradient(90deg, #8b5cf6, #a78bfa)';
+                if (s >= 80) return 'linear-gradient(90deg, #10b981, #34d399)';
+                if (s >= 70) return 'linear-gradient(90deg, #3b82f6, #60a5fa)';
+                if (s >= 60) return 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+                return 'linear-gradient(90deg, #64748b, #94a3b8)';
+            };
+
+            const getLabel = (s) => {
+                if (s >= 90) return 'Elite quality model';
+                if (s >= 80) return 'High quality model';
+                if (s >= 70) return 'Good quality model';
+                if (s >= 60) return 'Basic quality model';
+                return 'Entry-level model';
+            };
+
+            return (
+                <div
+                    style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+                >
+                    <div className="quality-bar" style={{ width: 40, flexShrink: 0 }}>
+                        <div className="quality-bar-fill" style={{ width: `${score}%`, background: getColor(score) }} />
+                    </div>
+                    <span style={{ fontSize: 10, color: 'var(--text-muted)', fontFamily: "'Space Grotesk', monospace", fontWeight: 600 }}>{score}/100</span>
+                </div>
+            );
+        }
+
+        function FunComparison({ cost }) {
+            const comp = getFunComparison(cost);
+            if (!comp) return null;
+
+            return (
+                <div className="comparison-chip">
+                    <Icon name={comp.icon} size={14} style={{ color: 'var(--accent-amber)' }} />
+                    <span>{comp.count} {comp.name}</span>
+                </div>
+            );
+        }
+
+        function CostAttributionBreakdown({ model, config, activePreset }) {
+            const breakdown = calculateCostBreakdown(model, config, activePreset);
+
+            if (breakdown.totalCost === 0) return null;
+
+            // Find largest contributor
+            const largest = breakdown.categories.reduce((max, c) =>
+                c.percentage > max.percentage ? c : max
+            );
+
+            const largestInsight = {
+                'System prompt': 'system instructions',
+                'Retrieved context': 'RAG document retrieval',
+                'User input': 'user prompts',
+                'Model output': 'generated responses'
+            }[largest.name];
+
+            const presetLabels = {
+                chatbot: 'Chatbot',
+                rag: 'RAG Pipeline',
+                code: 'Code Assistant',
+                analysis: 'Data Analysis',
+                personal: 'Personal Use',
+                default: 'default'
+            };
+
+            return (
+                <div style={{ marginTop: 16 }}>
+                    {/* Header */}
+                    <div style={{
+                        fontSize: 10,
+                        color: 'var(--text-muted)',
+                        marginBottom: 10,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        flexWrap: 'wrap'
+                    }}>
+                        <span>Where your money goes</span>
+                        <span style={{
+                            fontSize: 9,
+                            color: 'var(--text-muted)',
+                            fontWeight: 400,
+                            opacity: 0.7,
+                            textTransform: 'none'
+                        }}>
+                            (estimated from "{presetLabels[breakdown.preset] || breakdown.preset}" preset)
+                        </span>
+                    </div>
+
+                    {/* Stacked bar */}
+                    <div style={{
+                        display: 'flex',
+                        height: 32,
+                        borderRadius: 6,
+                        overflow: 'hidden',
+                        background: 'rgba(255,255,255,0.03)',
+                        border: '1px solid var(--border-subtle)'
+                    }}>
+                        {breakdown.categories.map((cat, i) => (
+                            cat.percentage > 0 && (
+                                <div
+                                    key={cat.name}
+                                    style={{
+                                        width: `${cat.percentage}%`,
+                                        background: cat === largest
+                                            ? `linear-gradient(135deg, ${cat.color}, ${cat.color}dd)`
+                                            : `${cat.color}99`,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        position: 'relative',
+                                        borderRight: i < breakdown.categories.length - 1
+                                            ? '1px solid rgba(0,0,0,0.2)'
+                                            : 'none',
+                                        boxShadow: cat === largest
+                                            ? `inset 0 0 20px rgba(255,255,255,0.15), 0 0 10px ${cat.color}40`
+                                            : 'none',
+                                        transition: 'width 0.3s ease-out'
+                                    }}
+                                    title={`${cat.name}: ${formatCost(cat.cost)} (${cat.percentage.toFixed(1)}%)`}
+                                >
+                                    {cat.percentage >= 5 && (
+                                        <span style={{
+                                            fontSize: cat.percentage >= 15 ? 11 : 9,
+                                            fontWeight: 700,
+                                            color: 'white',
+                                            textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.9)',
+                                            whiteSpace: 'nowrap',
+                                            letterSpacing: '0.02em'
+                                        }}>
+                                            {Math.round(cat.percentage)}%
+                                        </span>
+                                    )}
+                                </div>
+                            )
+                        ))}
+                    </div>
+
+                    {/* Legend */}
+                    <div style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 12,
+                        marginTop: 10
+                    }}>
+                        {breakdown.categories.map(cat => (
+                            <div key={cat.name} style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 5,
+                                fontSize: 10,
+                                color: 'var(--text-secondary)'
+                            }}>
+                                <div style={{
+                                    width: 8,
+                                    height: 8,
+                                    borderRadius: 2,
+                                    background: cat.color,
+                                    boxShadow: cat === largest ? `0 0 6px ${cat.color}` : 'none'
+                                }} />
+                                <span style={{ fontWeight: cat === largest ? 600 : 400 }}>
+                                    {cat.name}
+                                </span>
+                                <span style={{
+                                    fontFamily: "'Space Grotesk', monospace",
+                                    color: 'var(--text-muted)'
+                                }}>
+                                    {formatCost(cat.cost)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Footer insight */}
+                    <div style={{
+                        marginTop: 12,
+                        fontSize: 11,
+                        color: 'var(--text-muted)',
+                        fontStyle: 'italic',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6
+                    }}>
+                        <span style={{ color: largest.color }}>●</span>
+                        <span>
+                            Most of this cost ({Math.round(largest.percentage)}%) comes from {largestInsight}.
+                        </span>
+                    </div>
+                </div>
+            );
+        }
+
+        function TokenEstimationWizard({ isOpen, onClose, onApply }) {
+            const [step, setStep] = useState(1);
+            const [selections, setSelections] = useState({
+                appType: 'chatbot',
+                userMsg: 'medium',
+                systemInst: 'medium',
+                context: 'none',
+                responseLength: 'medium'
+            });
+
+            const steps = [
+                {
+                    title: "Application Type",
+                    key: "appType",
+                    options: [
+                        { label: "Chatbot / Assistant", value: "chatbot" },
+                        { label: "RAG Pipeline", value: "rag" },
+                        { label: "Code Assistant", value: "code" },
+                        { label: "Internal Tool / Agent", value: "tool" },
+                        { label: "Data Analysis", value: "analysis" }
+                    ]
+                },
+                {
+                    title: "User Message Length",
+                    key: "userMsg",
+                    options: [
+                        { label: "Short (1-2 sentences)", value: "short" },
+                        { label: "Medium (paragraph)", value: "medium" },
+                        { label: "Long (multiple paragraphs)", value: "long" }
+                    ]
+                },
+                {
+                    title: "System Instructions",
+                    key: "systemInst",
+                    options: [
+                        { label: "Small (few rules)", value: "small" },
+                        { label: "Medium (detailed instructions)", value: "medium" },
+                        { label: "Large (policies, schemas, tools)", value: "large" }
+                    ]
+                },
+                {
+                    title: "Extra Context",
+                    key: "context",
+                    options: [
+                        { label: "None", value: "none" },
+                        { label: "A few documents", value: "few" },
+                        { label: "Many documents (RAG)", value: "many" }
+                    ]
+                },
+                {
+                    title: "Response Length",
+                    key: "responseLength",
+                    options: [
+                        { label: "Short answer", value: "short" },
+                        { label: "Medium explanation", value: "medium" },
+                        { label: "Long / Structured response", value: "long" }
+                    ]
+                }
+            ];
+
+            const estimationData = {
+                appType: {
+                    chatbot: { in: 500, out: 500 },
+                    rag: { in: 2000, out: 800 },
+                    code: { in: 4000, out: 1500 },
+                    tool: { in: 1500, out: 1000 },
+                    analysis: { in: 3000, out: 1200 }
+                },
+                userMsg: {
+                    short: { in: 100, out: 0 },
+                    medium: { in: 300, out: 0 },
+                    long: { in: 1000, out: 0 }
+                },
+                systemInst: {
+                    small: { in: 200, out: 0 },
+                    medium: { in: 1000, out: 0 },
+                    large: { in: 5000, out: 0 }
+                },
+                context: {
+                    none: { in: 0, out: 0 },
+                    few: { in: 4000, out: 0 },
+                    many: { in: 15000, out: 0 }
+                },
+                responseLength: {
+                    short: { in: 0, out: 200 },
+                    medium: { in: 0, out: 800 },
+                    long: { in: 0, out: 2000 }
+                }
+            };
+
+            const calculateTotal = () => {
+                let input = 0;
+                let output = 0;
+                Object.keys(selections).forEach(key => {
+                    const val = selections[key];
+                    input += estimationData[key][val].in;
+                    output += estimationData[key][val].out;
+                });
+                return { input, output };
+            };
+
+            const totals = calculateTotal();
+
+            return (
+                <div className={`mobile-panel ${isOpen ? 'open' : ''}`}>
+                    <div className="mobile-panel-backdrop" onClick={onClose} />
+                    <div className="mobile-panel-content" style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid var(--border-subtle)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <Icon name="calculator" size={20} style={{ color: 'var(--accent-primary)' }} />
+                                <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Token Wizard</h3>
+                            </div>
+                            <button onClick={onClose} className="btn btn-ghost" style={{ padding: 8 }}>
+                                <Icon name="close" size={18} />
+                            </button>
+                        </div>
+
+                        {step <= steps.length ? (
+                            <div style={{ flex: 1 }}>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                    Step {step} of {steps.length}
+                                </div>
+                                <h4 style={{ fontSize: 16, marginBottom: 20, color: 'var(--text-primary)' }}>{steps[step - 1].title}</h4>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                    {steps[step - 1].options.map(opt => (
+                                        <button
+                                            key={opt.value}
+                                            onClick={() => setSelections({ ...selections, [steps[step - 1].key]: opt.value })}
+                                            style={{
+                                                padding: '14px 18px',
+                                                borderRadius: 12,
+                                                textAlign: 'left',
+                                                background: selections[steps[step - 1].key] === opt.value ? 'rgba(56, 178, 172, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                                                border: selections[steps[step - 1].key] === opt.value ? '1px solid var(--accent-primary)' : '1px solid rgba(255, 255, 255, 0.08)',
+                                                color: selections[steps[step - 1].key] === opt.value ? 'var(--accent-secondary)' : 'var(--text-secondary)',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.2s ease',
+                                                fontSize: 14,
+                                                fontWeight: selections[steps[step - 1].key] === opt.value ? 600 : 400
+                                            }}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            <div style={{ flex: 1 }}>
+                                <h4 style={{ fontSize: 18, marginBottom: 24, textAlign: 'center' }}>Estimation Summary</h4>
+                                <div className="glass-card-static" style={{ padding: 24, marginBottom: 24 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>Input tokens:</span>
+                                        <span style={{ color: 'var(--accent-primary)', fontWeight: 700, fontSize: 18 }}>{formatNumber(totals.input)} /req</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <span style={{ color: 'var(--text-secondary)' }}>Output tokens:</span>
+                                        <span style={{ color: 'var(--accent-teal)', fontWeight: 700, fontSize: 18 }}>{formatNumber(totals.output)} /req</span>
+                                    </div>
+                                </div>
+                                <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.6, marginBottom: 32 }}>
+                                    This will update your usage sliders with these conservative estimates. Requests/day and cache settings will not be changed.
+                                </p>
+                            </div>
+                        )}
+
+                        <div style={{ display: 'flex', gap: 12, marginTop: 'auto', paddingTop: 24, borderTop: '1px solid var(--border-subtle)' }}>
+                            {step > 1 && step <= steps.length && (
+                                <button onClick={() => setStep(step - 1)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
+                            )}
+                            {step < steps.length ? (
+                                <button onClick={() => setStep(step + 1)} className="btn btn-primary" style={{ flex: 1 }}>Next</button>
+                            ) : step === steps.length ? (
+                                <button onClick={() => setStep(step + 1)} className="btn btn-primary" style={{ flex: 1 }}>View Summary</button>
+                            ) : (
+                                <>
+                                    <button onClick={() => setStep(1)} className="btn btn-ghost" style={{ flex: 1 }}>Restart</button>
+                                    <button onClick={() => { onApply(totals); onClose(); }} className="btn btn-primary" style={{ flex: 1 }}>Confirm & Apply</button>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Toast({ message, visible, onClose }) {
+            useEffect(() => {
+                if (visible) {
+                    const timer = setTimeout(onClose, 3000);
+                    return () => clearTimeout(timer);
+                }
+            }, [visible, onClose]);
+
+            if (!visible) return null;
+
+            return (
+                <div style={{
+                    position: 'fixed',
+                    bottom: 24,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    background: 'rgba(8, 28, 35, 0.95)',
+                    backdropFilter: 'blur(20px)',
+                    border: '1px solid var(--accent-primary)',
+                    borderRadius: 12,
+                    padding: '12px 20px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5), 0 0 40px rgba(56, 178, 172, 0.1)',
+                    zIndex: 2000,
+                    animation: 'fadeUp 0.3s ease'
+                }}>
+                    <Icon name="check" size={18} style={{ color: 'var(--accent-teal)' }} />
+                    <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>{message}</span>
+                </div>
+            );
+        }
+
+        function ModelCard({ item, rank, maxCost, isExpanded, onToggle, isTopPick, config, activePreset }) {
+            const { model, cost, quality } = item;
+            const isFree = cost.total === 0;
+            const provider = extractProvider(model.id);
+
+            const getCostColor = () => {
+                if (isFree) return 'var(--text-muted)';
+                if (cost.total < 30) return 'var(--accent-emerald)';
+                if (cost.total < 100) return 'var(--accent-teal)';
+                if (cost.total < 300) return 'var(--accent-amber)';
+                return 'var(--accent-rose)';
+            };
+
+            return (
+                <div
+                    className="glass-card animate-fade"
+                    style={{
+                        marginBottom: 10,
+                        cursor: 'pointer',
+                        animationDelay: `${Math.min(rank * 40, 400)}ms`,
+                        opacity: 0,
+                        borderColor: isTopPick ? 'rgba(45, 212, 191, 0.25)' : undefined,
+                    }}
+                    onClick={onToggle}
+                >
+                    <div style={{ padding: '16px 18px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                            <RankBadge rank={rank} />
+
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                                    <h3 style={{
+                                        fontWeight: 600,
+                                        fontSize: 15,
+                                        color: 'var(--text-primary)',
+                                        margin: 0,
+                                        letterSpacing: '-0.01em',
+                                    }}>
+                                        {model.name}
+                                    </h3>
+                                    {isTopPick && (
+                                        <span style={{
+                                            padding: '3px 8px',
+                                            borderRadius: 6,
+                                            fontSize: 9,
+                                            fontWeight: 700,
+                                            background: 'linear-gradient(135deg, rgba(45, 212, 191, 0.15), rgba(52, 211, 153, 0.1))',
+                                            color: 'var(--accent-teal)',
+                                            border: '1px solid rgba(45, 212, 191, 0.2)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 4,
+                                            textTransform: 'uppercase',
+                                            letterSpacing: '0.5px',
+                                        }}>
+                                            <Icon name="sparkles" size={10} /> PICK
+                                        </span>
+                                    )}
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                    <TierBadge tier={quality.tier} />
+                                    <ProviderBadge provider={provider} />
+                                    <QualityBar score={quality.score} />
+                                </div>
+                            </div>
+
+                            <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                                <div style={{
+                                    fontSize: 20,
+                                    fontWeight: 700,
+                                    fontFamily: "'Space Grotesk', monospace",
+                                    color: getCostColor(),
+                                    letterSpacing: '-0.02em',
+                                }}>
+                                    {formatCost(cost.total)}
+                                </div>
+                                <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                    {isFree ? 'free tier' : 'per month'}
+                                </div>
+                            </div>
+                        </div>
+
+                        {isExpanded && (
+                            <div style={{
+                                marginTop: 18,
+                                paddingTop: 16,
+                                borderTop: '1px solid var(--border-subtle)',
+                                animation: 'fadeUp 0.25s ease',
+                            }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, fontSize: 12 }}>
+                                    <div className="glass-card-static" style={{ padding: 14 }}>
+                                        <div style={{ color: 'var(--text-muted)', marginBottom: 10, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Monthly Cost</div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                                            <span style={{ color: 'var(--text-secondary)' }}>Input tokens</span>
+                                            <span style={{ fontFamily: "'Space Grotesk', monospace", fontWeight: 600 }}>{formatCost(cost.inputCost)}</span>
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <span style={{ color: 'var(--text-secondary)' }}>Output tokens</span>
+                                            <span style={{ fontFamily: "'Space Grotesk', monospace", fontWeight: 600 }}>{formatCost(cost.outputCost)}</span>
+                                        </div>
+                                    </div>
+                                    <div className="glass-card-static" style={{ padding: 14 }}>
+                                        <div style={{ color: 'var(--text-muted)', marginBottom: 10, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }}>Per 1M Tokens</div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                                            <span style={{ color: 'var(--text-secondary)' }}>Input</span>
+                                            <span style={{ fontFamily: "'Space Grotesk', monospace", fontWeight: 600 }}>${(parseFloat(model.pricing.prompt) * 1e6).toFixed(2)}</span>
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <span style={{ color: 'var(--text-secondary)' }}>Output</span>
+                                            <span style={{ fontFamily: "'Space Grotesk', monospace", fontWeight: 600 }}>${(parseFloat(model.pricing.completion) * 1e6).toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    marginTop: 16,
+                                    fontSize: 12,
+                                    flexWrap: 'wrap',
+                                    gap: 12,
+                                }}>
+                                    <div style={{ display: 'flex', gap: 16, color: 'var(--text-secondary)' }}>
+                                        <span>
+                                            <span style={{ color: 'var(--text-muted)' }}>Context: </span>
+                                            <span style={{ fontFamily: "'Space Grotesk', monospace", fontWeight: 500 }}>{formatNumber(model.context_length)}</span>
+                                        </span>
+                                        <span>
+                                            <span style={{ color: 'var(--text-muted)' }}>Type: </span>
+                                            <span style={{ fontWeight: 500 }}>{quality.category}</span>
+                                        </span>
+                                    </div>
+                                    <a
+                                        href={`https://openrouter.ai/${model.id}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="btn btn-ghost"
+                                        style={{ padding: '6px 12px', fontSize: 11 }}
+                                    >
+                                        <span>View on OpenRouter</span>
+                                        <Icon name="arrowUpRight" size={12} />
+                                    </a>
+                                </div>
+
+                                {/* Cost Attribution Breakdown */}
+                                <CostAttributionBreakdown
+                                    model={model}
+                                    config={config}
+                                    activePreset={activePreset}
+                                />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function TopRecommendation({ item }) {
+            if (!item) return null;
+            const { model, cost, quality } = item;
+            const provider = extractProvider(model.id);
+            const isFree = cost.total === 0;
+
+            const getCostColor = () => {
+                if (isFree) return 'var(--text-muted)';
+                if (cost.total < 30) return 'var(--accent-emerald)';
+                if (cost.total < 100) return 'var(--accent-teal)';
+                return 'var(--accent-amber)';
+            };
+
+            return (
+                <div className="glass-card" style={{
+                    padding: 0,
+                    marginBottom: 24,
+                    background: 'linear-gradient(145deg, rgba(20, 25, 32, 0.95) 0%, rgba(15, 19, 24, 0.98) 100%)',
+                    borderColor: 'rgba(45, 212, 191, 0.15)',
+                    overflow: 'hidden',
+                }}>
+                    {/* Accent bar */}
+                    <div style={{
+                        height: 3,
+                        background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-teal), var(--accent-emerald))',
+                    }} />
+
+                    <div style={{ padding: '20px 24px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20 }}>
+                            <div style={{ flex: 1, minWidth: 200 }}>
+                                <div style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    marginBottom: 12,
+                                    padding: '5px 10px',
+                                    borderRadius: 6,
+                                    background: 'linear-gradient(135deg, rgba(45, 212, 191, 0.1), rgba(99, 102, 241, 0.08))',
+                                    border: '1px solid rgba(45, 212, 191, 0.15)',
+                                }}>
+                                    <Icon name="crown" size={12} style={{ color: 'var(--accent-amber)' }} />
+                                    <span style={{
+                                        color: 'var(--accent-teal)',
+                                        fontSize: 10,
+                                        fontWeight: 700,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.08em',
+                                    }}>
+                                        Top Pick for You
+                                    </span>
+                                </div>
+
+                                <h2 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 12px 0', letterSpacing: '-0.02em' }}>
+                                    {model.name}
+                                </h2>
+
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+                                    <TierBadge tier={quality.tier} />
+                                    <ProviderBadge provider={provider} />
+                                    <QualityBar score={quality.score} />
+                                </div>
+
+                                <div style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+                                    {quality.category} model with {formatNumber(model.context_length)} context
+                                </div>
+                            </div>
+
+                            <div style={{ textAlign: 'right' }}>
+                                <div style={{
+                                    fontSize: 36,
+                                    fontWeight: 700,
+                                    fontFamily: "'Space Grotesk', monospace",
+                                    color: getCostColor(),
+                                    lineHeight: 1,
+                                    letterSpacing: '-0.03em',
+                                }}>
+                                    {formatCost(cost.total)}
+                                </div>
+                                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                    {isFree ? 'free tier' : 'per month'}
+                                </div>
+
+                                {!isFree && (
+                                    <div style={{ marginTop: 12 }}>
+                                        <FunComparison cost={cost.total} />
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Custom Dropdown Component with Teal Glass Theme
+        function CustomSelect({ value, onChange, options, placeholder = 'Select...' }) {
+            const [isOpen, setIsOpen] = useState(false);
+            const dropdownRef = React.useRef(null);
+
+            // Close on click outside
+            React.useEffect(() => {
+                const handleClickOutside = (e) => {
+                    if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+                        setIsOpen(false);
+                    }
+                };
+                document.addEventListener('mousedown', handleClickOutside);
+                return () => document.removeEventListener('mousedown', handleClickOutside);
+            }, []);
+
+            const selectedOption = options.find(o => o.value === value);
+
+            return (
+                <div ref={dropdownRef} style={{ position: 'relative', width: '100%' }}>
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        style={{
+                            width: '100%',
+                            padding: '10px 36px 10px 14px',
+                            background: 'rgba(10, 35, 45, 0.6)',
+                            border: isOpen ? '1px solid var(--accent-primary)' : '1px solid rgba(80, 160, 180, 0.15)',
+                            borderRadius: 10,
+                            color: 'var(--text-primary)',
+                            fontSize: 13,
+                            fontWeight: 500,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            transition: 'all 0.2s ease',
+                            boxShadow: isOpen ? '0 0 0 3px rgba(56, 178, 172, 0.15), 0 4px 20px rgba(0, 0, 0, 0.3)' : 'none',
+                        }}
+                    >
+                        <span>{selectedOption?.label || placeholder}</span>
+                        <Icon
+                            name="chevron"
+                            size={12}
+                            style={{
+                                color: 'var(--accent-primary)',
+                                transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                transition: 'transform 0.2s ease',
+                            }}
+                        />
+                    </button>
+
+                    {isOpen && (
+                        <div style={{
+                            position: 'absolute',
+                            top: 'calc(100% + 6px)',
+                            left: 0,
+                            right: 0,
+                            background: 'rgba(8, 28, 35, 0.95)',
+                            backdropFilter: 'blur(20px)',
+                            WebkitBackdropFilter: 'blur(20px)',
+                            border: '1px solid rgba(80, 160, 180, 0.2)',
+                            borderRadius: 12,
+                            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5), 0 0 40px rgba(56, 178, 172, 0.1)',
+                            zIndex: 1000,
+                            overflow: 'hidden',
+                            animation: 'fadeIn 0.15s ease',
+                        }}>
+                            {options.map((option, index) => (
+                                <button
+                                    key={option.value}
+                                    onClick={() => {
+                                        onChange(option.value);
+                                        setIsOpen(false);
+                                    }}
+                                    style={{
+                                        width: '100%',
+                                        padding: '12px 14px',
+                                        background: value === option.value
+                                            ? 'linear-gradient(90deg, rgba(56, 178, 172, 0.25), rgba(45, 212, 191, 0.15))'
+                                            : 'transparent',
+                                        border: 'none',
+                                        borderBottom: index < options.length - 1 ? '1px solid rgba(80, 160, 180, 0.08)' : 'none',
+                                        color: value === option.value ? 'var(--accent-secondary)' : 'var(--text-primary)',
+                                        fontSize: 13,
+                                        fontWeight: value === option.value ? 600 : 400,
+                                        cursor: 'pointer',
+                                        textAlign: 'left',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 10,
+                                        transition: 'all 0.15s ease',
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        if (value !== option.value) {
+                                            e.target.style.background = 'rgba(56, 178, 172, 0.1)';
+                                            e.target.style.boxShadow = 'inset 0 0 20px rgba(56, 178, 172, 0.08)';
+                                        }
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        if (value !== option.value) {
+                                            e.target.style.background = 'transparent';
+                                            e.target.style.boxShadow = 'none';
+                                        }
+                                    }}
+                                >
+                                    {value === option.value && (
+                                        <span style={{ color: 'var(--accent-primary)' }}>✓</span>
+                                    )}
+                                    <span style={{ marginLeft: value === option.value ? 0 : 22 }}>{option.label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function FilterPanel({ config, setConfig, sortMode, setSortMode, hideFree, setHideFree, providers, selectedProviders, setSelectedProviders, minContext, setMinContext, activePreset, setActivePreset, onOpenWizard }) {
+            const SectionTitle = ({ children }) => (
+                <div style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    color: 'var(--text-muted)',
+                    marginBottom: 14,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.1em',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                }}>
+                    {children}
+                </div>
+            );
+
+            return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {/* Quick Presets */}
+                    <div className="glass-card-static" style={{ padding: 18 }}>
+                        <SectionTitle>
+                            <Icon name="bolt" size={12} style={{ color: 'var(--accent-teal)' }} />
+                            Quick Start
+                        </SectionTitle>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                            {PRESETS.map(p => (
+                                <button
+                                    key={p.id}
+                                    onClick={() => {
+                                        setActivePreset(p.id);
+                                        setConfig({
+                                            inputTokens: p.input,
+                                            outputTokens: p.output,
+                                            requestsPerDay: p.requests,
+                                            cacheHitRate: p.cache,
+                                        });
+                                    }}
+                                    style={{
+                                        padding: '8px 14px',
+                                        borderRadius: 8,
+                                        fontSize: 12,
+                                        fontWeight: 500,
+                                        border: activePreset === p.id ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+                                        cursor: 'pointer',
+                                        background: activePreset === p.id ? 'rgba(99, 102, 241, 0.15)' : 'var(--bg-elevated)',
+                                        color: activePreset === p.id ? 'var(--accent-secondary)' : 'var(--text-secondary)',
+                                        transition: 'all 0.2s ease',
+                                    }}
+                                >
+                                    {p.name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="glass-card-static" style={{ padding: 18 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                            <SectionTitle>
+                                <Icon name="chip" size={12} style={{ color: 'var(--accent-primary)' }} />
+                                Usage Parameters
+                            </SectionTitle>
+                            <button
+                                onClick={onOpenWizard}
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    padding: '4px 8px',
+                                    borderRadius: 6,
+                                    fontSize: 10,
+                                    fontWeight: 600,
+                                    color: 'var(--accent-primary)',
+                                    background: 'rgba(56, 178, 172, 0.08)',
+                                    border: '1px solid rgba(56, 178, 172, 0.2)',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s ease',
+                                    marginBottom: 14
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.background = 'rgba(56, 178, 172, 0.15)';
+                                    e.currentTarget.style.borderColor = 'rgba(56, 178, 172, 0.4)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.background = 'rgba(56, 178, 172, 0.08)';
+                                    e.currentTarget.style.borderColor = 'rgba(56, 178, 172, 0.2)';
+                                }}
+                            >
+                                <Icon name="calculator" size={12} />
+                                Estimate
+                            </button>
+                        </div>
+                        <Slider
+                            label="Input tokens / request"
+                            value={config.inputTokens}
+                            onChange={(v) => { setConfig(c => ({ ...c, inputTokens: v })); setActivePreset(null); }}
+                            min={100} max={100000}
+                        />
+                        <Slider
+                            label="Output tokens / request"
+                            value={config.outputTokens}
+                            onChange={(v) => { setConfig(c => ({ ...c, outputTokens: v })); setActivePreset(null); }}
+                            min={100} max={50000}
+                        />
+                        <Slider
+                            label="Requests / day"
+                            value={config.requestsPerDay}
+                            onChange={(v) => { setConfig(c => ({ ...c, requestsPerDay: v })); setActivePreset(null); }}
+                            min={1} max={100000}
+                        />
+                        <Slider
+                            label="Cache hit rate"
+                            value={config.cacheHitRate}
+                            onChange={(v) => { setConfig(c => ({ ...c, cacheHitRate: v })); setActivePreset(null); }}
+                            min={0} max={95}
+                            isLog={false}
+                        />
+                    </div>
+
+                    {/* Filters */}
+                    <div className="glass-card-static" style={{ padding: 18 }}>
+                        <SectionTitle>
+                            <Icon name="sliders" size={12} style={{ color: 'var(--accent-teal)' }} />
+                            Filters
+                        </SectionTitle>
+
+                        <div style={{ marginBottom: 16 }}>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8, fontWeight: 500 }}>Sort by</div>
+                            <CustomSelect
+                                value={sortMode}
+                                onChange={setSortMode}
+                                options={SORT_OPTIONS}
+                            />
+                        </div>
+
+                        <div style={{ marginBottom: 16 }}>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8, fontWeight: 500 }}>Context window</div>
+                            <CustomSelect
+                                value={minContext}
+                                onChange={setMinContext}
+                                options={[
+                                    { value: 0, label: 'Any size' },
+                                    { value: 8000, label: '8K+ tokens' },
+                                    { value: 32000, label: '32K+ tokens' },
+                                    { value: 100000, label: '100K+ tokens' },
+                                    { value: 200000, label: '200K+ tokens' },
+                                ]}
+                            />
+                        </div>
+
+                        <div style={{ marginBottom: 16 }}>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8, fontWeight: 500 }}>Providers</div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                <button
+                                    onClick={() => setSelectedProviders(providers)}
+                                    style={{
+                                        padding: '5px 10px',
+                                        borderRadius: 6,
+                                        fontSize: 11,
+                                        fontWeight: 500,
+                                        border: selectedProviders.length === providers.length ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+                                        cursor: 'pointer',
+                                        background: selectedProviders.length === providers.length ? 'rgba(99, 102, 241, 0.12)' : 'transparent',
+                                        color: selectedProviders.length === providers.length ? 'var(--accent-secondary)' : 'var(--text-muted)',
+                                        transition: 'all 0.15s ease',
+                                    }}
+                                >
+                                    All
+                                </button>
+                                {providers.slice(0, 8).map(p => (
+                                    <button
+                                        key={p}
+                                        onClick={() => setSelectedProviders(prev =>
+                                            prev.includes(p) ? prev.filter(x => x !== p) : [...prev, p]
+                                        )}
+                                        style={{
+                                            padding: '5px 10px',
+                                            borderRadius: 6,
+                                            fontSize: 11,
+                                            fontWeight: 500,
+                                            border: selectedProviders.includes(p) ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+                                            cursor: 'pointer',
+                                            background: selectedProviders.includes(p) ? 'rgba(99, 102, 241, 0.12)' : 'transparent',
+                                            color: selectedProviders.includes(p) ? 'var(--accent-secondary)' : 'var(--text-muted)',
+                                            transition: 'all 0.15s ease',
+                                        }}
+                                    >
+                                        {p}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <label style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                            cursor: 'pointer',
+                            padding: '10px 0',
+                        }}>
+                            <input type="checkbox" checked={hideFree} onChange={(e) => setHideFree(e.target.checked)} />
+                            <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 500 }}>Hide free tier models</span>
+                        </label>
+                    </div>
+                </div>
+            );
+        }
+
+        function MobileFilterPanel({ isOpen, onClose, ...props }) {
+            return (
+                <div className={`mobile-panel ${isOpen ? 'open' : ''}`}>
+                    <div className="mobile-panel-backdrop" onClick={onClose} />
+                    <div className="mobile-panel-content">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid var(--border-subtle)' }}>
+                            <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Configure</h3>
+                            <button
+                                onClick={onClose}
+                                className="btn btn-ghost"
+                                style={{ padding: 8 }}
+                            >
+                                <Icon name="close" size={18} />
+                            </button>
+                        </div>
+                        <FilterPanel {...props} onOpenWizard={() => { onClose(); props.setIsWizardOpen(true); }} />
+                    </div>
+                </div>
+            );
+        }
+
+        function StatsBar({ config, modelCount }) {
+            const monthlyRequests = config.requestsPerDay * 30;
+            const totalInput = config.inputTokens * monthlyRequests;
+            const totalOutput = config.outputTokens * monthlyRequests;
+
+            const stats = [
+                { label: 'Requests/mo', value: formatNumber(monthlyRequests), color: 'var(--accent-primary)' },
+                { label: 'Input tokens', value: formatNumber(totalInput), color: 'var(--accent-teal)' },
+                { label: 'Output tokens', value: formatNumber(totalOutput), color: 'var(--accent-emerald)' },
+                { label: 'Models', value: modelCount, color: 'var(--accent-amber)' },
+            ];
+
+            return (
+                <div className="stats-grid" style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                    gap: 10,
+                    marginBottom: 24,
+                }}>
+                    {stats.map((stat, i) => (
+                        <div key={i} className="glass-card-static" style={{
+                            padding: '14px 16px',
+                            textAlign: 'center',
+                        }}>
+                            <div style={{
+                                fontSize: 20,
+                                fontWeight: 700,
+                                fontFamily: "'Space Grotesk', monospace",
+                                color: stat.color,
+                                marginBottom: 4,
+                                letterSpacing: '-0.02em',
+                            }}>
+                                {stat.value}
+                            </div>
+                            <div style={{
+                                fontSize: 10,
+                                color: 'var(--text-muted)',
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.05em',
+                                fontWeight: 500,
+                            }}>
+                                {stat.label}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // ============================================
+        // MAIN APP
+        // ============================================
+        function App() {
+            const [models, setModels] = useState([]);
+            const [isLoading, setIsLoading] = useState(true);
+            const [isLive, setIsLive] = useState(false);
+            const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+            const [config, setConfig] = useState({
+                inputTokens: 1000,
+                outputTokens: 500,
+                requestsPerDay: 100,
+                cacheHitRate: 0,
+            });
+
+            const [isWizardOpen, setIsWizardOpen] = useState(false);
+            const [toast, setToast] = useState({ visible: false, message: '' });
+
+            const [activePreset, setActivePreset] = useState(null);
+            const [expandedModel, setExpandedModel] = useState(null);
+            const [selectedProviders, setSelectedProviders] = useState([]);
+            const [minContext, setMinContext] = useState(0);
+            const [sortMode, setSortMode] = useState('smart');
+            const [hideFree, setHideFree] = useState(false);
+            const [currentPage, setCurrentPage] = useState(1);
+            const MODELS_PER_PAGE = 10;
+
+            // Fetch models
+            useEffect(() => {
+                async function fetchModels() {
+                    try {
+                        const response = await fetch('https://openrouter.ai/api/v1/models');
+                        if (!response.ok) throw new Error('Failed');
+                        const data = await response.json();
+                        const validModels = data.data
+                            .filter(m => m.pricing && m.context_length > 0 && m.pricing.prompt != null && m.pricing.completion != null)
+                            .map(m => ({
+                                id: m.id,
+                                name: m.name,
+                                context_length: m.context_length,
+                                pricing: {
+                                    prompt: m.pricing.prompt,
+                                    completion: m.pricing.completion,
+                                    input_cache_read: m.pricing.input_cache_read || null,
+                                },
+                            }));
+                        setModels(validModels);
+                        setIsLive(true);
+                    } catch (err) {
+                        setIsLive(false);
+                    }
+                    setIsLoading(false);
+                }
+                fetchModels();
+            }, []);
+
+            const providers = useMemo(() => {
+                const set = new Set(models.map(m => extractProvider(m.id)));
+                return Array.from(set).sort();
+            }, [models]);
+
+            useEffect(() => {
+                if (providers.length > 0 && selectedProviders.length === 0) {
+                    setSelectedProviders(providers);
+                }
+            }, [providers]);
+
+            const processedModels = useMemo(() => {
+                const withCosts = models
+                    .filter(m => {
+                        const p = extractProvider(m.id);
+                        if (!selectedProviders.includes(p)) return false;
+                        if (m.context_length < minContext) return false;
+                        return true;
+                    })
+                    .map(m => {
+                        const cost = calculateMonthlyCost(m, config);
+                        const quality = getModelQuality(m.id, m.name);
+                        return { model: m, cost, quality };
+                    });
+
+                const filtered = hideFree ? withCosts.filter(item => item.cost.total > 0) : withCosts;
+                const costs = filtered.map(m => m.cost.total).filter(c => c > 0).sort((a, b) => a - b);
+                const maxCost = costs.length > 0 ? costs[Math.floor(costs.length * 0.9)] : 1000;
+
+                const withScores = filtered.map(item => ({
+                    ...item,
+                    smartScore: calculateSmartScore(item.quality, item.cost.total, maxCost),
+                    valueScore: item.cost.total > 0 ? (item.quality.score / (item.cost.total + 1)) * 10 : item.quality.score * 0.1,
+                }));
+
+                let sorted;
+                switch (sortMode) {
+                    case 'quality': sorted = [...withScores].sort((a, b) => b.quality.score - a.quality.score); break;
+                    case 'cheapest': sorted = [...withScores].sort((a, b) => a.cost.total - b.cost.total); break;
+                    case 'value': sorted = [...withScores].sort((a, b) => b.valueScore - a.valueScore); break;
+                    default: sorted = [...withScores].sort((a, b) => b.smartScore - a.smartScore);
+                }
+
+                return { models: sorted, maxCost };
+            }, [models, config, selectedProviders, minContext, sortMode, hideFree]);
+
+            const handleRefresh = async () => {
+                setIsLoading(true);
+                try {
+                    const response = await fetch('https://openrouter.ai/api/v1/models');
+                    if (response.ok) {
+                        const data = await response.json();
+                        const validModels = data.data
+                            .filter(m => m.pricing && m.context_length > 0 && m.pricing.prompt != null && m.pricing.completion != null)
+                            .map(m => ({
+                                id: m.id,
+                                name: m.name,
+                                context_length: m.context_length,
+                                pricing: {
+                                    prompt: m.pricing.prompt,
+                                    completion: m.pricing.completion,
+                                    input_cache_read: m.pricing.input_cache_read || null,
+                                },
+                            }));
+                        setModels(validModels);
+                        setIsLive(true);
+                    }
+                } catch (err) { }
+                setIsLoading(false);
+            };
+
+            const handleShare = () => {
+                const params = new URLSearchParams();
+                params.set('in', config.inputTokens);
+                params.set('out', config.outputTokens);
+                params.set('req', config.requestsPerDay);
+                params.set('cache', config.cacheHitRate);
+                const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+                navigator.clipboard.writeText(url);
+                window.history.replaceState({}, '', url);
+            };
+
+            const filterProps = {
+                config, setConfig, sortMode, setSortMode, hideFree, setHideFree,
+                providers, selectedProviders, setSelectedProviders,
+                minContext, setMinContext, activePreset, setActivePreset,
+                onOpenWizard: () => setIsWizardOpen(true),
+                setIsWizardOpen
+            };
+
+            const [copied, setCopied] = useState(false);
+
+            const handleShareClick = () => {
+                handleShare();
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            };
+
+            // Compact config for mobile
+            const MobileQuickConfig = () => (
+                <div className="mobile-config glass-card-static" style={{ padding: 16 }}>
+                    {/* Quick presets first */}
+                    <div style={{ marginBottom: 18 }}>
+                        <div className="mobile-config-header">
+                            <Icon name="bolt" size={14} style={{ color: 'var(--accent-teal)' }} />
+                            <div>
+                                <div className="mobile-config-title">Quick Start</div>
+                                <div className="mobile-config-subtitle">Select your use case</div>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                            {PRESETS.map(p => (
+                                <button
+                                    key={p.id}
+                                    onClick={() => {
+                                        setActivePreset(p.id);
+                                        setConfig({
+                                            inputTokens: p.input,
+                                            outputTokens: p.output,
+                                            requestsPerDay: p.requests,
+                                            cacheHitRate: p.cache,
+                                        });
+                                    }}
+                                    style={{
+                                        padding: '8px 14px',
+                                        borderRadius: 8,
+                                        fontSize: 12,
+                                        fontWeight: 500,
+                                        border: activePreset === p.id ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+                                        cursor: 'pointer',
+                                        background: activePreset === p.id ? 'rgba(99, 102, 241, 0.15)' : 'var(--bg-elevated)',
+                                        color: activePreset === p.id ? 'var(--accent-secondary)' : 'var(--text-secondary)',
+                                        transition: 'all 0.2s ease',
+                                    }}
+                                >
+                                    {p.name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Usage sliders */}
+                    <div style={{ marginBottom: 16 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div className="mobile-config-header" style={{ marginBottom: 0 }}>
+                                <Icon name="chip" size={14} style={{ color: 'var(--accent-primary)' }} />
+                                <div>
+                                    <div className="mobile-config-title">Set Your Usage</div>
+                                    <div className="mobile-config-subtitle">Adjust to see cost estimates</div>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setIsWizardOpen(true)}
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    padding: '6px 10px',
+                                    borderRadius: 8,
+                                    fontSize: 11,
+                                    fontWeight: 600,
+                                    color: 'var(--accent-primary)',
+                                    background: 'rgba(56, 178, 172, 0.08)',
+                                    border: '1px solid rgba(56, 178, 172, 0.2)',
+                                    cursor: 'pointer',
+                                }}
+                            >
+                                <Icon name="calculator" size={12} />
+                                Wizard
+                            </button>
+                        </div>
+                    </div>
+                    <Slider
+                        label="Input tokens / request"
+                        value={config.inputTokens}
+                        onChange={(v) => { setConfig(c => ({ ...c, inputTokens: v })); setActivePreset(null); }}
+                        min={100} max={100000}
+                    />
+                    <Slider
+                        label="Output tokens / request"
+                        value={config.outputTokens}
+                        onChange={(v) => { setConfig(c => ({ ...c, outputTokens: v })); setActivePreset(null); }}
+                        min={100} max={50000}
+                    />
+                    <Slider
+                        label="Requests / day"
+                        value={config.requestsPerDay}
+                        onChange={(v) => { setConfig(c => ({ ...c, requestsPerDay: v })); setActivePreset(null); }}
+                        min={1} max={100000}
+                    />
+                    <button
+                        onClick={() => setMobileFilterOpen(true)}
+                        className="btn btn-ghost"
+                        style={{ width: '100%', marginTop: 8 }}
+                    >
+                        <Icon name="sliders" size={14} />
+                        More Filters & Options
+                    </button>
+                </div>
+            );
+
+            return (
+                <>
+                    <TokenEstimationWizard
+                        isOpen={isWizardOpen}
+                        onClose={() => setIsWizardOpen(false)}
+                        onApply={(totals) => {
+                            setConfig(c => ({
+                                ...c,
+                                inputTokens: totals.input,
+                                outputTokens: totals.output
+                            }));
+                            setToast({ visible: true, message: 'Usage updated from estimator' });
+                        }}
+                    />
+                    <Toast
+                        visible={toast.visible}
+                        message={toast.message}
+                        onClose={() => setToast({ ...toast, visible: false })}
+                    />
+                    {/* Background decorative elements */}
+                    <div className="bg-layer" />
+                    <div className="bg-grid" />
+                    <div className="bg-shapes">
+                        <div className="bg-shape bg-shape-1" />
+                        <div className="bg-shape bg-shape-2" />
+                        <div className="bg-shape bg-shape-3" />
+                        <div className="bg-shape bg-shape-4" />
+                    </div>
+
+                    <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh', display: 'flex', flexDirection: 'column', maxWidth: '100vw', overflowX: 'hidden' }}>
+                        {/* Header */}
+                        <header className="glass" style={{
+                            position: 'sticky',
+                            top: 0,
+                            zIndex: 50,
+                            borderTop: 'none',
+                            borderLeft: 'none',
+                            borderRight: 'none',
+                            borderRadius: 0,
+                        }}>
+                            <div style={{ maxWidth: 1440, margin: '0 auto', padding: '14px 24px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                                        <img src="logo.png" alt="Tokken Logo" style={{ width: 36, height: 36, objectFit: 'contain' }} />
+                                        <div>
+                                            <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0, letterSpacing: '-0.02em' }}>Tokken</h1>
+                                            <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0, letterSpacing: '0.02em' }}>LLM Cost Calculator</p>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        {/* Live status */}
+                                        <div className="desktop-only" style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 6,
+                                            padding: '6px 12px',
+                                            borderRadius: 20,
+                                            background: isLive ? 'rgba(52, 211, 153, 0.1)' : 'rgba(251, 191, 36, 0.1)',
+                                            border: `1px solid ${isLive ? 'rgba(52, 211, 153, 0.2)' : 'rgba(251, 191, 36, 0.2)'}`,
+                                        }}>
+                                            <span className={`status-dot ${isLive ? 'live' : ''}`} style={{ color: isLive ? 'var(--accent-emerald)' : 'var(--accent-amber)' }} />
+                                            <span style={{ fontSize: 11, fontWeight: 600, color: isLive ? 'var(--accent-emerald)' : 'var(--accent-amber)' }}>
+                                                {isLive ? 'Live prices' : 'Cached'}
+                                            </span>
+                                        </div>
+
+                                        <button
+                                            onClick={handleRefresh}
+                                            disabled={isLoading}
+                                            className="btn btn-ghost"
+                                            style={{ padding: 10, opacity: isLoading ? 0.5 : 1 }}
+                                        >
+                                            <Icon name="refresh" size={16} style={isLoading ? { animation: 'spin 1s linear infinite' } : {}} />
+                                        </button>
+
+                                        <button
+                                            onClick={handleShareClick}
+                                            className="btn btn-primary"
+                                        >
+                                            <Icon name={copied ? 'check' : 'link'} size={14} />
+                                            <span className="desktop-only">{copied ? 'Copied!' : 'Share'}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+
+                        {/* Main */}
+                        <main style={{ flex: 1, maxWidth: 1440, margin: '0 auto', padding: '24px', width: '100%', boxSizing: 'border-box' }}>
+                            {isLoading ? (
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '100px 20px' }}>
+                                    <div style={{
+                                        width: 52,
+                                        height: 52,
+                                        border: '3px solid var(--border-subtle)',
+                                        borderTopColor: 'var(--accent-primary)',
+                                        borderRadius: '50%',
+                                        animation: 'spin 1s linear infinite',
+                                    }} />
+                                    <p style={{ marginTop: 20, color: 'var(--text-muted)', fontSize: 14 }}>Loading {models.length > 0 ? models.length : ''} models...</p>
+                                </div>
+                            ) : (
+                                <>
+                                    {/* Hero Section - Compact Introduction */}
+                                    <div className="hero-section glass-card-static">
+                                        <h2 className="hero-title">Calculate Your AI Model Costs</h2>
+                                        <p className="hero-subtitle">
+                                            Compare 350+ LLM models. Set your usage below, find the perfect model for your budget.
+                                        </p>
+                                        <div className="hero-features">
+                                            <span className="hero-feature-chip" style={{ background: 'rgba(99, 102, 241, 0.12)', color: 'var(--accent-secondary)' }}>✓ Live pricing</span>
+                                            <span className="hero-feature-chip" style={{ background: 'rgba(45, 212, 191, 0.12)', color: 'var(--accent-teal)' }}>✓ Quality ranked</span>
+                                            <span className="hero-feature-chip" style={{ background: 'rgba(251, 191, 36, 0.12)', color: 'var(--accent-amber)' }}>✓ Smart picks</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Mobile Quick Config - Shows on mobile only */}
+                                    <MobileQuickConfig />
+
+                                    <div className="main-grid">
+                                        {/* Desktop Sidebar */}
+                                        <aside className="desktop-only sidebar-scroll">
+                                            <FilterPanel {...filterProps} />
+                                        </aside>
+
+                                        {/* Main Content */}
+                                        <section style={{ minWidth: 0 }}>
+                                            <TopRecommendation item={processedModels.models[0]} />
+                                            <StatsBar config={config} modelCount={processedModels.models.length} />
+
+                                            <div style={{
+                                                display: 'flex',
+                                                justifyContent: 'space-between',
+                                                alignItems: 'center',
+                                                marginBottom: 16,
+                                                flexWrap: 'wrap',
+                                                gap: 8,
+                                            }}>
+                                                <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, letterSpacing: '-0.02em' }}>
+                                                    All Models
+                                                </h2>
+                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                                                    Page {currentPage} of {Math.ceil(processedModels.models.length / MODELS_PER_PAGE)} ({processedModels.models.length} models)
+                                                </span>
+                                            </div>
+
+                                            <div>
+                                                {processedModels.models
+                                                    .slice((currentPage - 1) * MODELS_PER_PAGE, currentPage * MODELS_PER_PAGE)
+                                                    .map((item, index) => (
+                                                        <ModelCard
+                                                            key={item.model.id}
+                                                            item={item}
+                                                            rank={(currentPage - 1) * MODELS_PER_PAGE + index + 1}
+                                                            maxCost={processedModels.maxCost}
+                                                            isExpanded={expandedModel === item.model.id}
+                                                            onToggle={() => setExpandedModel(expandedModel === item.model.id ? null : item.model.id)}
+                                                            isTopPick={currentPage === 1 && index === 0 && sortMode === 'smart'}
+                                                            config={config}
+                                                            activePreset={activePreset}
+                                                        />
+                                                    ))}
+                                            </div>
+
+                                            {/* Pagination Controls */}
+                                            {processedModels.models.length > MODELS_PER_PAGE && (
+                                                <div style={{
+                                                    display: 'flex',
+                                                    justifyContent: 'center',
+                                                    alignItems: 'center',
+                                                    gap: 8,
+                                                    marginTop: 24,
+                                                    flexWrap: 'wrap',
+                                                }}>
+                                                    <button
+                                                        onClick={() => setCurrentPage(1)}
+                                                        disabled={currentPage === 1}
+                                                        className="btn btn-ghost"
+                                                        style={{ padding: '8px 12px', opacity: currentPage === 1 ? 0.5 : 1 }}
+                                                    >
+                                                        First
+                                                    </button>
+                                                    <button
+                                                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                                        disabled={currentPage === 1}
+                                                        className="btn btn-ghost"
+                                                        style={{ padding: '8px 12px', opacity: currentPage === 1 ? 0.5 : 1 }}
+                                                    >
+                                                        <Icon name="chevron" size={14} style={{ transform: 'rotate(90deg)' }} />
+                                                        Prev
+                                                    </button>
+
+                                                    <div style={{ display: 'flex', gap: 4 }}>
+                                                        {Array.from({ length: Math.min(5, Math.ceil(processedModels.models.length / MODELS_PER_PAGE)) }, (_, i) => {
+                                                            const totalPages = Math.ceil(processedModels.models.length / MODELS_PER_PAGE);
+                                                            let page;
+                                                            if (totalPages <= 5) {
+                                                                page = i + 1;
+                                                            } else if (currentPage <= 3) {
+                                                                page = i + 1;
+                                                            } else if (currentPage >= totalPages - 2) {
+                                                                page = totalPages - 4 + i;
+                                                            } else {
+                                                                page = currentPage - 2 + i;
+                                                            }
+                                                            return (
+                                                                <button
+                                                                    key={page}
+                                                                    onClick={() => setCurrentPage(page)}
+                                                                    className={currentPage === page ? 'btn btn-primary' : 'btn btn-ghost'}
+                                                                    style={{
+                                                                        padding: '8px 14px',
+                                                                        minWidth: 40,
+                                                                        fontWeight: currentPage === page ? 600 : 400,
+                                                                    }}
+                                                                >
+                                                                    {page}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+
+                                                    <button
+                                                        onClick={() => setCurrentPage(p => Math.min(Math.ceil(processedModels.models.length / MODELS_PER_PAGE), p + 1))}
+                                                        disabled={currentPage === Math.ceil(processedModels.models.length / MODELS_PER_PAGE)}
+                                                        className="btn btn-ghost"
+                                                        style={{ padding: '8px 12px', opacity: currentPage === Math.ceil(processedModels.models.length / MODELS_PER_PAGE) ? 0.5 : 1 }}
+                                                    >
+                                                        Next
+                                                        <Icon name="chevron" size={14} style={{ transform: 'rotate(-90deg)' }} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => setCurrentPage(Math.ceil(processedModels.models.length / MODELS_PER_PAGE))}
+                                                        disabled={currentPage === Math.ceil(processedModels.models.length / MODELS_PER_PAGE)}
+                                                        className="btn btn-ghost"
+                                                        style={{ padding: '8px 12px', opacity: currentPage === Math.ceil(processedModels.models.length / MODELS_PER_PAGE) ? 0.5 : 1 }}
+                                                    >
+                                                        Last
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </section>
+                                    </div>
+                                </>
+                            )}
+                        </main>
+
+                        {/* Footer */}
+                        <footer style={{
+                            borderTop: '1px solid var(--border-subtle)',
+                            padding: '20px 24px',
+                            marginTop: 'auto',
+                        }}>
+                            <div style={{
+                                maxWidth: 1440,
+                                margin: '0 auto',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                fontSize: 12,
+                                color: 'var(--text-muted)',
+                                flexWrap: 'wrap',
+                                gap: 16,
+                            }}>
+                                <div>
+                                    Pricing data from{' '}
+                                    <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500 }}>
+                                        OpenRouter
+                                    </a>
+                                </div>
+                            </div>
+                        </footer>
+
+                        {/* Mobile Filter Panel */}
+                        <MobileFilterPanel
+                            isOpen={mobileFilterOpen}
+                            onClose={() => setMobileFilterOpen(false)}
+                            {...filterProps}
+                        />
+                    </div>
+                </>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
